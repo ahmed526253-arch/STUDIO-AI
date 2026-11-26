@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10101c">
+<meta name="description" content="STUDIO AI — create images, plan videos and design content in one creative studio.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>STUDIO AI</title>
+<style>
+:root{--bg:#0b0b14;--panel:#151525;--panel2:#1d1d32;--line:#2c2c46;--text:#f5f4ff;--muted:#aaa9c4;--a:#9a75ff;--b:#43c9ed;--good:#63d6a0;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#302052 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1180px;margin:auto;padding:18px 18px 90px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 22px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.08em;font-size:20px}
+.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:white;font-size:21px;box-shadow:0 8px 30px #8f65ff55}
+.header-actions{display:flex;gap:8px;align-items:center}
+.pill,.ghost,.primary,.tab{border:1px solid var(--line);border-radius:13px;padding:10px 14px;background:var(--panel);color:var(--text)}
+.primary{background:linear-gradient(110deg,#8058e8,#347eaa);border:0;font-weight:750;box-shadow:0 8px 24px #8058e833}
+.ghost:hover,.tab:hover{border-color:var(--a)}
+.hero{padding:28px;border:1px solid #55427c;border-radius:28px;background:linear-gradient(120deg,#211a37dd,#172b3bdd);position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;font-size:180px;right:30px;top:-55px;color:#ffffff0b}
+.eyebrow{color:#c7b6ff;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:10px 0 12px;max-width:650px}
+.sub{color:#c3c0d9;max-width:620px;margin:0 0 20px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 14px}
+h2{font-size:20px;margin:0}small,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.tool{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;color:var(--text);min-height:145px;transition:.2s}
+.tool:hover{transform:translateY(-3px);border-color:#8b6be4}
+.tool .emoji{font-size:27px;display:block;margin-bottom:12px}.tool b{display:block;font-size:15px}.tool span:last-child{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:15px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px}
+label{display:block;color:#d8d5ec;font-size:13px;font-weight:700;margin:13px 0 7px}
+input,textarea,select{width:100%;background:#0e0e1a;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);outline:none}
+textarea{min-height:118px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--a)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.result{background:#10101c;border:1px dashed #4a4265;border-radius:14px;padding:14px;min-height:92px;white-space:pre-wrap;color:#e9e5ff}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 12px}
+.tab{white-space:nowrap;padding:9px 13px}.tab.active{background:#352858;border-color:#8767d5}
+.hidden{display:none!important}
+.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.template{padding:14px;border:1px solid var(--line);border-radius:15px;background:#11111e;text-align:left;color:var(--text)}
+.template strong{display:block;margin-bottom:5px}
+.upload{border:1px dashed #615583;border-radius:16px;padding:22px;text-align:center;background:#11111e}
+.preview{width:100%;max-height:350px;object-fit:contain;border-radius:13px;background:#090910;margin-top:12px}
+.library-item{padding:13px;border:1px solid var(--line);border-radius:13px;background:#11111e;margin-top:9px;overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:34px 0 10px}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#10101cee;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav.bottom button{background:transparent;color:var(--muted);padding:8px 15px;border-radius:12px}
+nav.bottom button.active{background:#30244c;color:white}
+.ai-output{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:16px;background:#090910;margin-top:12px}.status{padding:11px 13px;border-radius:12px;background:#1c1c30;color:#d9d5f1;margin-top:12px;font-size:13px}.status.error{background:#351b24;color:#ffc2cb}.status.success{background:#173126;color:#a8f0c8}.notice{border:1px solid #66502a;background:#2a2115;color:#f3d8a3;border-radius:13px;padding:12px;font-size:12px;margin-top:13px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.template-grid{grid-template-columns:repeat(2,1fr)}.hero{padding:22px}.app{padding:12px 13px 90px}}
+@media(max-width:390px){.brand{font-size:16px}.pill{padding:8px}.template-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">✦</div><span>STUDIO <span style="color:#a98cff">AI</span></span></div>
+ <div class="header-actions"><button class="pill" id="langBtn">العربية</button><button class="pill" id="savedCount">♡ <span id="count">0</span></button></div>
+</header>
+
+<main id="home">
+ <section class="hero">
+  <div class="eyebrow" data-en="YOUR CREATIVE WORKSPACE" data-ar="مساحتك الإبداعية">YOUR CREATIVE WORKSPACE</div>
+  <h1 data-en="Turn your ideas into something amazing." data-ar="حوّل أفكارك إلى شيء مذهل.">Turn your ideas into something amazing.</h1>
+  <p class="sub" data-en="Create prompts, shape designs and polish your photos — all in one creative studio." data-ar="أنشئ أوصافاً احترافية، وجهّز تصاميمك وحسّن صورك — كل هذا في استوديو واحد.">Create prompts, shape designs and polish your photos — all in one creative studio.</p>
+  <button class="primary" onclick="showPage('create')" data-en="Start creating →" data-ar="ابدأ الإبداع ←">Start creating →</button>
+ </section>
+ <div class="section-head"><h2 data-en="Creative tools" data-ar="الأدوات الإبداعية">Creative tools</h2><span class="muted" data-en="Choose your workflow" data-ar="اختر أداتك">Choose your workflow</span></div>
+ <div class="grid">
+  <button class="tool" onclick="showPage('create')"><span class="emoji">✍️</span><b data-en="Prompt Studio" data-ar="استوديو الأوصاف">Prompt Studio</b><span data-en="Build detailed AI prompts" data-ar="أنشئ أوصافاً تفصيلية">Build detailed AI prompts</span></button>
+  <button class="tool" onclick="showPage('design')"><span class="emoji">🪄</span><b data-en="Design Lab" data-ar="مختبر التصاميم">Design Lab</b><span data-en="Social posts & thumbnails" data-ar="منشورات وصور مصغّرة">Social posts & thumbnails</span></button>
+  <button class="tool" onclick="showPage('photo')"><span class="emoji">🖼️</span><b data-en="Photo Workshop" data-ar="ورشة الصور">Photo Workshop</b><span data-en="Preview filters & export" data-ar="جرّب الفلاتر واحفظ صورك">Preview filters & export</span></button>
+  <button class="tool" onclick="showPage('video')"><span class="emoji">🎬</span><b data-en="Video Planner" data-ar="مخطط الفيديو">Video Planner</b><span data-en="Plan scenes and scripts" data-ar="خطط المشاهد والسيناريو">Plan scenes and scripts</span></button>
+ </div>
+ <div class="section-head"><h2 data-en="Made for creators" data-ar="مصمم لصنّاع المحتوى">Made for creators</h2></div>
+ <div class="panel"><div class="eyebrow">STUDIO AI / 01</div><h2 data-en="One idea. Many possibilities." data-ar="فكرة واحدة، احتمالات كثيرة.">One idea. Many possibilities.</h2><p class="muted" data-en="Start with a clear prompt, turn it into a design concept, then plan your next video." data-ar="ابدأ بوصف واضح، وحوّله إلى فكرة تصميم، ثم خطط لفيديوك القادم.">Start with a clear prompt, turn it into a design concept, then plan your next video.</p></div>
+</main>
+
+<section id="create" class="hidden">
+ <div class="section-head"><h2 data-en="Prompt Studio" data-ar="استوديو الأوصاف">Prompt Studio</h2><span class="muted">01 / 04</span></div>
+ <div class="layout">
+  <div class="panel">
+   <label data-en="What are you creating?" data-ar="ماذا تريد أن تنشئ؟">What are you creating?</label>
+   <input id="subject" placeholder="e.g. A futuristic city at sunset">
+   <label data-en="Style" data-ar="النمط">Style</label>
+   <select id="style"><option value="cinematic">Cinematic</option><option value="photorealistic">Photorealistic</option><option value="3D render">3D render</option><option value="anime">Anime</option><option value="minimalist">Minimalist</option><option value="watercolor">Watercolor</option></select>
+   <label data-en="Lighting" data-ar="الإضاءة">Lighting</label>
+   <select id="lighting"><option value="soft golden-hour lighting">Golden hour</option><option value="dramatic studio lighting">Dramatic studio</option><option value="neon lighting">Neon</option><option value="natural daylight">Natural daylight</option></select>
+   <label data-en="Details (optional)" data-ar="تفاصيل إضافية (اختياري)">Details (optional)</label>
+   <textarea id="details" placeholder="Colors, mood, camera angle, composition..."></textarea>
+   <div class="actions"><button class="primary" id="buildPrompt" data-en="Build my prompt" data-ar="أنشئ الوصف">Build my prompt</button><button class="ghost" id="clearPrompt" data-en="Clear" data-ar="مسح">Clear</button></div>
+  </div>
+  <div class="panel"><h2 data-en="Your prompt" data-ar="الوصف الخاص بك">Your prompt</h2><p class="muted" data-en="Your prompt will appear here." data-ar="سيظهر وصفك هنا.">Your prompt will appear here.</p><div class="result" id="promptResult">Your creative prompt will appear here…</div><div class="actions"><button class="primary" id="copyPrompt" data-en="Copy prompt" data-ar="نسخ الوصف">Copy prompt</button><button class="ghost" id="savePrompt" data-en="Save to library" data-ar="حفظ بالمكتبة">Save to library</button></div></div>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <h2 data-en="AI Image Generator" data-ar="مولّد الصور بالذكاء الاصطناعي">AI Image Generator</h2>
+  <p class="muted" data-en="Turn your prompt into an image. A server-side Gemini API connection is required." data-ar="حوّل وصفك إلى صورة. يلزم ربط Gemini من خلال خادم آمن.">Turn your prompt into an image. A server-side Gemini API connection is required.</p>
+  <label data-en="Image ratio" data-ar="أبعاد الصورة">Image ratio</label>
+  <select id="imageRatio"><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option><option value="9:16">9:16 · Portrait</option><option value="4:3">4:3</option><option value="3:2">3:2</option></select>
+  <div class="notice" data-en="AI image generation may require paid API access. It remains disabled until the account owner enables it." data-ar="قد يحتاج توليد الصور إلى وصول API مدفوع. يبقى متوقفاً حتى يفعّله صاحب الحساب.">AI image generation may require paid API access. It remains disabled until the account owner enables it.</div>
+  <button class="primary" id="generateImage" style="margin-top:13px" data-en="Generate image" data-ar="ولّد الصورة">Generate image</button>
+  <div id="imageStatus" class="status" role="status" aria-live="polite" data-en="Ready when the secure AI service is configured." data-ar="جاهز بعد إعداد خدمة الذكاء الاصطناعي الآمنة.">Ready when the secure AI service is configured.</div>
+  <img id="generatedImage" class="ai-output hidden" alt="AI generated image">
+  <div class="actions"><button class="ghost" id="downloadGenerated" disabled data-en="Download image" data-ar="تنزيل الصورة">Download image</button><button class="ghost" id="saveGenerated" disabled data-en="Save prompt to library" data-ar="حفظ الوصف بالمكتبة">Save prompt</button></div>
+ </div>
+</section>
+
+<section id="design" class="hidden">
+ <div class="section-head"><h2 data-en="Design Lab" data-ar="مختبر التصاميم">Design Lab</h2><span class="muted">02 / 04</span></div>
+ <div class="panel">
+  <label data-en="Choose a starter layout" data-ar="اختر قالباً للبدء">Choose a starter layout</label>
+  <div class="template-grid" id="templates">
+   <button class="template" data-template="launch"><strong>🚀 Product launch</strong><small>Bold announcement</small></button>
+   <button class="template" data-template="quote"><strong>💬 Quote card</strong><small>Simple typography</small></button>
+   <button class="template" data-template="video"><strong>▶ Video thumbnail</strong><small>Creator cover</small></button>
+   <button class="template" data-template="sale"><strong>✨ Special offer</strong><small>Promotion layout</small></button>
+   <button class="template" data-template="event"><strong>🎉 Event poster</strong><small>Event announcement</small></button>
+   <button class="template" data-template="brand"><strong>💎 Brand intro</strong><small>Minimal identity</small></button>
+  </div>
+  <div class="layout">
+   <div>
+    <label data-en="Main title" data-ar="العنوان الرئيسي">Main title</label><input id="designTitle" value="MAKE IT HAPPEN">
+    <label data-en="Subtitle" data-ar="العنوان الفرعي">Subtitle</label><input id="designSub" value="Your next big idea starts here">
+    <label data-en="Background color" data-ar="لون الخلفية">Background color</label><input id="designColor" type="color" value="#30205e">
+    <div class="actions"><button class="primary" id="renderDesign" data-en="Update design" data-ar="تحديث التصميم">Update design</button><button class="ghost" id="downloadDesign" data-en="Download PNG" data-ar="تنزيل PNG">Download PNG</button></div>
+   </div>
+   <div><canvas id="designCanvas" width="1080" height="1080" style="width:100%;border-radius:14px;background:#30205e"></canvas></div>
+  </div>
+ </div>
+</section>
+
+<section id="photo" class="hidden">
+ <div class="section-head"><h2 data-en="Photo Workshop" data-ar="ورشة الصور">Photo Workshop</h2><span class="muted">03 / 04</span></div>
+ <div class="panel">
+  <div class="upload"><div style="font-size:32px">📤</div><b data-en="Choose a photo from your device" data-ar="اختر صورة من جهازك">Choose a photo from your device</b><p class="muted" data-en="Your image stays in this browser session." data-ar="تبقى صورتك ضمن جلسة المتصفح.">Your image stays in this browser session.</p><input id="photoFile" type="file" accept="image/*"></div>
+  <img id="photoPreview" class="preview hidden" alt="Photo preview">
+  <label data-en="Adjust image" data-ar="تعديل الصورة">Adjust image</label>
+  <select id="filter"><option value="none">Original</option><option value="grayscale(1)">Black & white</option><option value="sepia(.75)">Vintage</option><option value="contrast(1.3) saturate(1.25)">Vivid</option><option value="brightness(1.15) saturate(.8)">Bright</option></select>
+  <div class="actions"><button class="primary" id="downloadPhoto" data-en="Download edited photo" data-ar="تنزيل الصورة المعدّلة">Download edited photo</button></div>
+  <p class="muted" data-en="Basic browser-based filters. Background removal and generative editing require an AI service." data-ar="فلاتر أساسية تعمل داخل المتصفح. إزالة الخلفية والتعديل التوليدي يحتاجان خدمة ذكاء اصطناعي.">Basic browser-based filters. Background removal and generative editing require an AI service.</p>
+ </div>
+</section>
+
+<section id="video" class="hidden">
+ <div class="section-head"><h2 data-en="Video Planner" data-ar="مخطط الفيديو">Video Planner</h2><span class="muted">04 / 04</span></div>
+ <div class="layout">
+  <div class="panel">
+   <label data-en="Video idea" data-ar="فكرة الفيديو">Video idea</label><input id="videoIdea" placeholder="A short story about...">
+   <label data-en="Platform" data-ar="المنصة">Platform</label><select id="platform"><option>TikTok / Reels</option><option>YouTube</option><option>YouTube Shorts</option><option>Instagram Story</option></select>
+   <label data-en="Length" data-ar="المدة">Length</label><select id="duration"><option>15 seconds</option><option>30 seconds</option><option>60 seconds</option><option>3 minutes</option></select>
+   <button class="primary" id="makeStoryboard" style="margin-top:14px" data-en="Create storyboard" data-ar="إنشاء مخطط المشاهد">Create storyboard</button>
+  </div>
+  <div class="panel"><h2 data-en="Storyboard" data-ar="المشاهد">Storyboard</h2><div id="storyboard" class="result" style="margin-top:12px">Your scene plan will appear here…</div><div class="actions"><button class="ghost" id="saveStory" data-en="Save plan" data-ar="حفظ الخطة">Save plan</button></div></div>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <h2 data-en="AI Video Generation" data-ar="توليد الفيديو بالذكاء الاصطناعي">AI Video Generation</h2>
+  <p class="muted" data-en="Prepare your video prompt here. Video generation requires a separately configured provider and may incur usage charges." data-ar="جهّز وصف الفيديو هنا. توليد الفيديو يحتاج مزوّداً منفصلاً وقد يترتب عليه رسوم استخدام.">Prepare your video prompt here. Video generation requires a separately configured provider and may incur usage charges.</p>
+  <label data-en="Visual direction" data-ar="وصف المشهد">Visual direction</label><textarea id="videoPrompt" placeholder="Describe the scene, camera movement, mood and visual style..."></textarea>
+  <label data-en="Video format" data-ar="أبعاد الفيديو">Video format</label>
+  <select id="videoRatio"><option value="9:16">9:16 · Portrait</option><option value="16:9">16:9 · Landscape</option></select>
+  <label data-en="Preview quality" data-ar="جودة المعاينة">Preview quality</label>
+  <select id="videoResolution"><option value="360p">360p · Lower usage</option><option value="720p">720p · Higher usage</option></select>
+  <div class="notice" data-en="AI video is a paid feature and may not be available to every API project. It stays off until the account owner enables it." data-ar="توليد الفيديو ميزة مدفوعة وقد لا تكون متاحة لكل مشاريع API. تبقى متوقفة حتى يفعّلها صاحب الحساب.">AI video is a paid feature and may not be available to every API project. It stays off until the account owner enables it.</div>
+  <button class="primary" id="generateVideo" style="margin-top:12px" data-en="Generate video" data-ar="ولّد الفيديو">Generate video</button>
+  <div id="videoStatus" class="status" role="status" aria-live="polite" data-en="Video provider is not configured yet. Your storyboard planner works now." data-ar="لم يتم إعداد مزوّد الفيديو بعد. مخطط المشاهد يعمل حالياً.">Video provider is not configured yet. Your storyboard planner works now.</div>
+  <video id="generatedVideo" class="ai-output hidden" controls playsinline></video>
+  <div class="actions"><a id="downloadVideo" class="ghost hidden" download="studio-ai-video.mp4" style="text-decoration:none" data-en="Download video" data-ar="تنزيل الفيديو">Download video</a></div>
+ </div>
+</section>
+
+<section id="library" class="hidden">
+ <div class="section-head"><h2 data-en="My Library" data-ar="مكتبتي">My Library</h2><button class="ghost" id="clearLibrary" data-en="Clear all" data-ar="مسح الكل">Clear all</button></div>
+ <div class="panel"><p class="muted" data-en="Your saved prompts and storyboards are stored on this device." data-ar="الأوصاف ومخططات الفيديو المحفوظة مخزّنة على هذا الجهاز.">Your saved prompts and storyboards are stored on this device.</p><div id="libraryList"></div></div>
+</section>
+<footer><a href="./privacy.html" style="color:#b7a0ff">Privacy</a> · <a href="./terms.html" style="color:#b7a0ff">Terms</a><br>STUDIO AI · Creative tools for everyone<br><span data-en="Creative studio · AI cloud features require owner setup" data-ar="استوديو إبداعي · ميزات الذكاء الاصطناعي تحتاج إعداداً من صاحب الحساب">Creative studio · AI cloud features require owner setup</span></footer>
+</div>
+
+<nav class="bottom">
+ <button class="active" data-page="home">⌂ <span data-en="Home" data-ar="الرئيسية">Home</span></button>
+ <button data-page="create">✦ <span data-en="Create" data-ar="إنشاء">Create</span></button>
+ <button data-page="library">♡ <span data-en="Library" data-ar="المكتبة">Library</span></button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+let lang='en', currentPage='home', photoUrl=null;
+function showPage(id){document.querySelectorAll('main,section[id]').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='library')renderLibrary();window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='en'?'العربية':'English';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);$('subject').placeholder=lang==='en'?'e.g. A futuristic city at sunset':'مثال: مدينة مستقبلية وقت الغروب';};
+function getItems(){try{return JSON.parse(localStorage.getItem('studio_items')||'[]')}catch(e){return []}}
+function saveItems(a){localStorage.setItem('studio_items',JSON.stringify(a));$('count').textContent=a.length}
+function addItem(type,content){let a=getItems();a.unshift({id:Date.now(),type,content,created:new Date().toLocaleString()});saveItems(a);renderLibrary()}
+function renderLibrary(){let a=getItems();$('count').textContent=a.length;$('libraryList').innerHTML=a.length?a.map(x=>`<div class="library-item"><b>${escapeHtml(x.type)}</b><p>${escapeHtml(x.content)}</p><small>${escapeHtml(x.created)}</small><div class="actions"><button class="ghost" onclick="copyText(${JSON.stringify(x.content).replace(/</g,'\\u003c')})">Copy</button><button class="ghost" onclick="deleteItem(${x.id})">Delete</button></div></div>`).join(''):'<p class="muted">Nothing saved yet.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function deleteItem(id){saveItems(getItems().filter(x=>x.id!==id));renderLibrary()}
+async function copyText(t){try{await navigator.clipboard.writeText(t);alert('Copied!')}catch(e){alert(t)}}
+$('buildPrompt').onclick=()=>{let s=$('subject').value.trim();if(!s){alert(lang==='en'?'Add an idea first.':'اكتب فكرتك أولاً.');return}let p=`${s}, ${$('style').value} style, ${$('lighting').value}${$('details').value.trim()?`, ${$('details').value.trim()}`:''}, highly detailed, thoughtful composition, professional quality.`;$('promptResult').textContent=p};
+$('clearPrompt').onclick=()=>{$('subject').value='';$('details').value='';$('promptResult').textContent='Your creative prompt will appear here…'};
+$('copyPrompt').onclick=()=>copyText($('promptResult').textContent);
+$('savePrompt').onclick=()=>{if($('promptResult').textContent.includes('appear here'))return alert('Create a prompt first.');addItem('Prompt',$('promptResult').textContent);alert('Saved to your library!')};
+const canvas=$('designCanvas'),ctx=canvas.getContext('2d');
+function drawDesign(){let c=$('designColor').value;ctx.fillStyle=c;ctx.fillRect(0,0,1080,1080);let g=ctx.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#ffffff22');g.addColorStop(1,'#00000055');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1080);ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='700 35px Arial';ctx.fillText('STUDIO AI',540,160);ctx.font='900 95px Arial';wrapText(ctx,$('designTitle').value.toUpperCase(),540,475,850,110);ctx.font='42px Arial';wrapText(ctx,$('designSub').value,540,690,820,60);ctx.fillStyle='#ffffff99';ctx.font='26px Arial';ctx.fillText('CREATE · INSPIRE · SHARE',540,940)}
+function wrapText(c,t,x,y,max,line){let words=t.split(' '),row='',yy=y;for(let w of words){let test=row+w+' ';if(c.measureText(test).width>max&&row){c.fillText(row.trim(),x,yy);row=w+' ';yy+=line}else row=test}if(row)c.fillText(row.trim(),x,yy)}
+$('renderDesign').onclick=drawDesign;drawDesign();
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{let v=b.dataset.template;let d={launch:['NEW DROP','Something exciting is here'],quote:['DREAM BIG','Small steps. Big changes.'],video:['YOU NEED TO SEE THIS','Watch until the end'],sale:['SPECIAL OFFER','Limited time only'],event:['SAVE THE DATE','An experience awaits'],brand:['YOUR BRAND','Make your mark']};$('designTitle').value=d[v][0];$('designSub').value=d[v][1];drawDesign()});
+$('downloadDesign').onclick=()=>{let a=document.createElement('a');a.download='studio-ai-design.png';a.href=canvas.toDataURL('image/png');a.click()};
+$('photoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);$('photoPreview').src=photoUrl;$('photoPreview').classList.remove('hidden')};
+$('filter').onchange=()=>{$('photoPreview').style.filter=$('filter').value};
+$('downloadPhoto').onclick=()=>{if(!photoUrl)return alert('Choose a photo first.');let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),x=c.getContext('2d');c.width=im.naturalWidth;c.height=im.naturalHeight;x.filter=$('filter').value;x.drawImage(im,0,0);let a=document.createElement('a');a.download='studio-ai-edited.png';a.href=c.toDataURL('image/png');a.click()};im.src=photoUrl};
+$('makeStoryboard').onclick=()=>{let idea=$('videoIdea').value.trim();if(!idea)return alert('Add a video idea first.');let p=`VIDEO: ${idea}\nPLATFORM: ${$('platform').value}\nLENGTH: ${$('duration').value}\n\nSCENE 1 — HOOK\nOpen with a striking visual and a short question.\n\nSCENE 2 — SETUP\nIntroduce the idea and establish the setting.\n\nSCENE 3 — MAIN MOMENT\nShow the most interesting change, action or reveal.\n\nSCENE 4 — PAYOFF\nDeliver a satisfying ending or useful takeaway.\n\nSCENE 5 — CALL TO ACTION\nInvite viewers to comment, follow or learn more.\n\nAdd voice-over, captions and suitable licensed audio.`;$('storyboard').textContent=p};
+$('saveStory').onclick=()=>{let p=$('storyboard').textContent;if(p.includes('appear here'))return alert('Create a storyboard first.');addItem('Storyboard',p);alert('Saved!')};
+$('clearLibrary').onclick=()=>{if(confirm('Delete all saved items from this device?')){saveItems([]);renderLibrary()}};
+
+let generatedImageData='';
+function setStatus(id,message,type=''){const el=$(id);el.textContent=message;el.className='status'+(type?' '+type:'')}
+$('generateImage').onclick=async()=>{
+ const prompt=($('promptResult').textContent.includes('appear here')?'':$('promptResult').textContent.trim())||$('subject').value.trim();
+ if(!prompt){setStatus('imageStatus',lang==='ar'?'اكتب وصفاً أو أنشئ وصفاً أولاً.':'Write a prompt or build one first.','error');return}
+ const btn=$('generateImage');btn.disabled=true;btn.textContent=lang==='ar'?'جارٍ إنشاء الصورة…':'Generating…';setStatus('imageStatus',lang==='ar'?'جارٍ الاتصال بخدمة الصور الآمنة…':'Contacting secure image service…');
+ try{
+  const res=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspectRatio:$('imageRatio').value})});
+  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`Request failed (${res.status})`);
+  if(!data.image)throw new Error('The image service returned no image.');
+  generatedImageData=data.image;$('generatedImage').src=data.image;$('generatedImage').classList.remove('hidden');$('downloadGenerated').disabled=false;$('saveGenerated').disabled=false;setStatus('imageStatus',lang==='ar'?'تم إنشاء الصورة بنجاح.':'Image generated successfully.','success');
+ }catch(err){setStatus('imageStatus',(lang==='ar'?'تعذّر إنشاء الصورة: ':'Could not generate image: ')+err.message,'error')}
+ finally{btn.disabled=false;btn.textContent=lang==='ar'?'ولّد الصورة':'Generate image'}
+};
+$('downloadGenerated').onclick=()=>{if(!generatedImageData)return;const a=document.createElement('a');a.href=generatedImageData;a.download='studio-ai-generated.png';a.click()};
+$('saveGenerated').onclick=()=>{if(!generatedImageData)return;addItem('Image prompt', (($('promptResult').textContent.includes('appear here')?'':$('promptResult').textContent.trim())||$('subject').value.trim()));setStatus('imageStatus',lang==='ar'?'تم حفظ الصورة في مكتبتك على هذا الجهاز.':'Image saved to your on-device library.','success')};
+$('generateVideo').onclick=async()=>{
+ const prompt=$('videoPrompt').value.trim()||$('videoIdea').value.trim();
+ if(!prompt){setStatus('videoStatus',lang==='ar'?'اكتب وصف الفيديو أولاً.':'Write a video prompt first.','error');return}
+ const btn=$('generateVideo');btn.disabled=true;btn.textContent=lang==='ar'?'جارٍ إنشاء الفيديو…':'Generating video…';
+ setStatus('videoStatus',lang==='ar'?'قد يستغرق الإنشاء عدة دقائق وقد يستهلك رصيداً مدفوعاً.':'Generation may take several minutes and can use paid credits.');
+ try{
+  const res=await fetch('/api/generate-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspectRatio:$('videoRatio').value,resolution:$('videoResolution').value})});
+  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`Request failed (${res.status})`);
+  if(!data.video)throw new Error('The video service returned no video.');
+  $('generatedVideo').src=data.video;$('generatedVideo').classList.remove('hidden');$('downloadVideo').href=data.video;$('downloadVideo').classList.remove('hidden');
+  setStatus('videoStatus',lang==='ar'?'تم إنشاء الفيديو. يمكنك مشاهدته أو تنزيله.':'Video created. You can preview or download it.','success');
+ }catch(err){setStatus('videoStatus',(lang==='ar'?'تعذّر إنشاء الفيديو: ':'Could not generate video: ')+err.message,'error')}
+ finally{btn.disabled=false;btn.textContent=lang==='ar'?'ولّد الفيديو':'Generate video'}
+};
+
+fetch('/api/health').then(r=>r.json()).then(info=>{if(!info.imageConfigured)setStatus('imageStatus',lang==='ar'?'الخادم يعمل، لكن لم تتم إضافة مفتاح Gemini بعد.':'Server is online, but the Gemini API key has not been added yet.','error');if(!info.videoConfigured)setStatus('videoStatus',lang==='ar'?'مخطط الفيديو جاهز. التوليد الفعلي متوقف حتى يفعّل صاحب الحساب خدمة مدفوعة متاحة.':'Storyboard planner is ready. Actual video generation stays off until the account owner enables an available paid service.');}).catch(()=>{setStatus('imageStatus',lang==='ar'?'افتح التطبيق من رابط الخادم حتى تعمل خدمات الذكاء الاصطناعي.':'Open the app from its server URL to use AI services.','error')});
+
+$('savedCount').onclick=()=>showPage('library');
+saveItems(getItems());
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

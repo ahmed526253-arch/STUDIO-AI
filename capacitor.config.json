@@ -1,0 +1,8 @@
+{
+  "appId": "com.studioai.creativestudio",
+  "appName": "STUDIO AI",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}

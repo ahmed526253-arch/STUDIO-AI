@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: studio-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: ENABLE_PAID_AI
+        value: "false"
+      - key: ENABLE_AI_VIDEO
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
