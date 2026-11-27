@@ -82,16 +82,18 @@ export default {
       }
 
       try {
+        // FLUX.1 schnell accepts prompt and steps. Do not send unsupported fields.
         const result = await env.AI.run(IMAGE_MODEL, {
           prompt,
           steps: 4,
-          seed: Math.floor(Math.random() * 2_000_000_000),
         });
         if (!result?.image || typeof result.image !== 'string') {
           return json({ error: 'لم ترجع خدمة الصور صورة. حاول مرة ثانية بعد قليل.' }, 502);
         }
         return json({ image: `data:image/jpeg;base64,${result.image}` });
       } catch (error) {
+        // Keep the detailed provider error in Cloudflare runtime logs for diagnosis.
+        console.error('STUDIO AI image generation failed:', error);
         const message = String(error?.message || 'Image generation failed.');
         const isLimit = /limit|quota|neuron|capacity|429|exceed/i.test(message);
         return json({
