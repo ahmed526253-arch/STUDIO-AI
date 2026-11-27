@@ -1,45 +1,37 @@
-# STUDIO AI — creative studio (v4)
+# STUDIO AI — creative studio
 
-A mobile-first Arabic/English web app/PWA with prompt building, social-design canvas, local photo filters, storyboard planning and a local library.
+A mobile-first Arabic/English creative studio with a prompt builder, AI image generation, social-design canvas, local photo filters, storyboard planner and a device-local library.
 
-## Current capabilities
+## Features
+- Arabic/English interface.
 - Prompt builder and copy/save prompt tools.
+- AI image generation through Cloudflare Workers AI using `@cf/black-forest-labs/flux-1-schnell`.
 - Social post and thumbnail canvas with PNG export.
 - Local photo filters and edited-photo export.
-- Storyboard planner and device-local library.
+- Storyboard planner and local library.
 - Installable PWA shell with offline caching for the app interface.
-- Server-side Gemini image route, gated OFF by default.
-- Server-side Gemini Omni video route using the Interactions API response shape, gated OFF by default.
 
-## Important: AI features and costs
-AI generation is disabled by default. The public AI routes are not suitable for paid public traffic until you add real user authentication, per-user quotas and spend controls; IP rate limits alone are not enough. The Gemini 3.1 Flash Image pricing page lists no free tier for standard image generation. Video generation is also a paid/limited provider capability and model access may vary by project. A responsible account owner must check the current provider prices, region, quotas and model access before enabling either feature. Do not enable billing or add a payment method without that owner's approval.
+## Free usage and billing safety
+Cloudflare documents a free allocation of 10,000 Workers AI Neurons per day on the Workers Free plan. Usage above the allocation fails on the Free plan; do not upgrade to a paid plan or add a payment method if you want to keep this project free. The allowance is shared according to Cloudflare account usage and can change under provider terms. Image output and capacity are not guaranteed. See the official [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [FLUX.1 schnell model documentation](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/).
 
-The video implementation uses the official Gemini Omni Flash 1.1 EAP REST format. EAP availability is not guaranteed for every project. If your project cannot access the model, keep the video feature disabled; do not assume Veo 3.1 is available in the Gemini Developer API.
+The app includes a best-effort per-isolate request limit. It is not a complete public-abuse prevention system. Before inviting large public traffic, an adult account owner should configure Cloudflare's platform-level rate limiting and monitor usage. Do not switch the Cloudflare account to a paid plan for this project.
 
-## Run locally
-Requires Node.js 20+.
+## Cloudflare deployment
+This project is configured as a Cloudflare Worker with static assets and a Workers AI binding.
 
-```bash
-npm ci
-cp .env.example .env
-npm start
-```
+1. Keep the Worker name as `studio-ai` in `wrangler.jsonc` if that is the existing Worker name.
+2. In the Cloudflare dashboard, open the `studio-ai` Worker and its Settings / Bindings section.
+3. Add a Workers AI binding named `AI` if it is not already created. The config also declares this binding for Wrangler deployments.
+4. Deploy this repository using `npx wrangler deploy` (the existing Cloudflare build command can remain).
+5. Test `/api/health`, then try one image generation. If the free daily allowance is exhausted, wait for the reset; do not upgrade or add billing.
 
-Open `http://localhost:3000`. Health check: `http://localhost:3000/api/health`.
+`worker.js` handles `/api/*`; all other requests are served from the static assets in this repository. The legacy `server.js` and Render blueprint are retained for reference but are not used by this Cloudflare deployment.
 
-## Optional AI setup (adult account owner only)
-1. Check current provider pricing, model access, terms, regional availability and quotas.
-2. Store the API key only as a server-side environment secret. Never put it in `index.html`, the Android package or a public ZIP.
-3. Set `ENABLE_PAID_AI=true` to enable the image route.
-4. Set `ENABLE_AI_VIDEO=true` only if the configured video model is available and the owner accepts its costs.
-5. Set `GEMINI_IMAGE_MODEL` and `GEMINI_VIDEO_MODEL` only to model IDs confirmed for the project.
-6. Test with a small request and set provider-side spend limits before public traffic.
+## Video generation
+Actual AI video generation is intentionally disabled. The storyboard planner works locally and remains free. Video-generation APIs generally have separate availability and cost conditions; no paid provider is enabled.
 
-## Deployment
-A starter Render blueprint is included in `render.yaml`. An account owner must create/connect the hosting account, review the plan and deploy manually. Add the secret `GEMINI_API_KEY` only in the host's secret/environment settings. The blueprint leaves paid AI disabled.
+## Local preview
+The static interface can be opened directly, but the Cloudflare AI endpoint requires a deployed Worker with the `AI` binding. `npm start` runs the legacy Express server and does not provide the Cloudflare Workers AI binding.
 
-## Android packaging
-`capacitor.config.json` is a starting point, not a native Android project. Android Studio, a compatible Capacitor toolchain, Android SDK 36, a release signing key and a physical-device test are still required to produce a signed AAB. The release checklist explains the remaining steps. Never commit the signing key or passwords.
-
-## Legal and store preparation
-`privacy.html` and `terms.html` are templates, not final legal advice. Replace every placeholder, publish the privacy policy on a stable HTTPS URL, and complete the store's age/content/data-safety declarations based on the exact final build. The publisher must be an eligible account holder.
+## Privacy and publishing
+The library is stored in the visitor's browser using local storage; it does not sync between devices. Review `privacy.html` and `terms.html`, replace publisher/support placeholders, and publish accurate policy pages before public distribution. Do not claim the project is a finished Android app: a signed Android App Bundle still requires the Android toolchain, signing, device testing and store review.

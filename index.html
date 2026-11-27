@@ -101,12 +101,10 @@ nav.bottom button.active{background:#30244c;color:white}
  </div>
  <div class="panel" style="margin-top:15px">
   <h2 data-en="AI Image Generator" data-ar="مولّد الصور بالذكاء الاصطناعي">AI Image Generator</h2>
-  <p class="muted" data-en="Turn your prompt into an image. A server-side Gemini API connection is required." data-ar="حوّل وصفك إلى صورة. يلزم ربط Gemini من خلال خادم آمن.">Turn your prompt into an image. A server-side Gemini API connection is required.</p>
-  <label data-en="Image ratio" data-ar="أبعاد الصورة">Image ratio</label>
-  <select id="imageRatio"><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option><option value="9:16">9:16 · Portrait</option><option value="4:3">4:3</option><option value="3:2">3:2</option></select>
-  <div class="notice" data-en="AI image generation may require paid API access. It remains disabled until the account owner enables it." data-ar="قد يحتاج توليد الصور إلى وصول API مدفوع. يبقى متوقفاً حتى يفعّله صاحب الحساب.">AI image generation may require paid API access. It remains disabled until the account owner enables it.</div>
+  <p class="muted" data-en="Generate an image with Cloudflare Workers AI using the daily free allocation. No Gemini key is needed." data-ar="حوّل وصفك إلى صورة باستخدام Cloudflare AI. لا تحتاج مفتاح Gemini.">Generate an image with Cloudflare Workers AI using the daily free allocation. No Gemini key is needed.</p>
+  <div class="notice" data-en="Free daily allowance: 10,000 Cloudflare AI Neurons. On the Free plan, requests stop when the daily allowance is used; do not upgrade or add a payment method." data-ar="الحصة المجانية اليومية: 10,000 وحدة Cloudflare AI. بالخطة المجانية يتوقف التوليد عند نفاد الحصة؛ لا تحتاج ترقية أو بطاقة دفع.">Free daily allowance: 10,000 Cloudflare AI Neurons. On the Free plan, requests stop when the daily allowance is used; do not upgrade or add a payment method.</div>
   <button class="primary" id="generateImage" style="margin-top:13px" data-en="Generate image" data-ar="ولّد الصورة">Generate image</button>
-  <div id="imageStatus" class="status" role="status" aria-live="polite" data-en="Ready when the secure AI service is configured." data-ar="جاهز بعد إعداد خدمة الذكاء الاصطناعي الآمنة.">Ready when the secure AI service is configured.</div>
+  <div id="imageStatus" class="status" role="status" aria-live="polite" data-en="Ready to generate with the free daily allowance." data-ar="جاهز للتوليد ضمن الحصة المجانية اليومية.">Ready to generate with the free daily allowance.</div>
   <img id="generatedImage" class="ai-output hidden" alt="AI generated image">
   <div class="actions"><button class="ghost" id="downloadGenerated" disabled data-en="Download image" data-ar="تنزيل الصورة">Download image</button><button class="ghost" id="saveGenerated" disabled data-en="Save prompt to library" data-ar="حفظ الوصف بالمكتبة">Save prompt</button></div>
  </div>
@@ -224,7 +222,7 @@ $('generateImage').onclick=async()=>{
  if(!prompt){setStatus('imageStatus',lang==='ar'?'اكتب وصفاً أو أنشئ وصفاً أولاً.':'Write a prompt or build one first.','error');return}
  const btn=$('generateImage');btn.disabled=true;btn.textContent=lang==='ar'?'جارٍ إنشاء الصورة…':'Generating…';setStatus('imageStatus',lang==='ar'?'جارٍ الاتصال بخدمة الصور الآمنة…':'Contacting secure image service…');
  try{
-  const res=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspectRatio:$('imageRatio').value})});
+  const res=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||`Request failed (${res.status})`);
   if(!data.image)throw new Error('The image service returned no image.');
   generatedImageData=data.image;$('generatedImage').src=data.image;$('generatedImage').classList.remove('hidden');$('downloadGenerated').disabled=false;$('saveGenerated').disabled=false;setStatus('imageStatus',lang==='ar'?'تم إنشاء الصورة بنجاح.':'Image generated successfully.','success');
@@ -248,7 +246,7 @@ $('generateVideo').onclick=async()=>{
  finally{btn.disabled=false;btn.textContent=lang==='ar'?'ولّد الفيديو':'Generate video'}
 };
 
-fetch('/api/health').then(r=>r.json()).then(info=>{if(!info.imageConfigured)setStatus('imageStatus',lang==='ar'?'الخادم يعمل، لكن لم تتم إضافة مفتاح Gemini بعد.':'Server is online, but the Gemini API key has not been added yet.','error');if(!info.videoConfigured)setStatus('videoStatus',lang==='ar'?'مخطط الفيديو جاهز. التوليد الفعلي متوقف حتى يفعّل صاحب الحساب خدمة مدفوعة متاحة.':'Storyboard planner is ready. Actual video generation stays off until the account owner enables an available paid service.');}).catch(()=>{setStatus('imageStatus',lang==='ar'?'افتح التطبيق من رابط الخادم حتى تعمل خدمات الذكاء الاصطناعي.':'Open the app from its server URL to use AI services.','error')});
+fetch('/api/health').then(r=>r.json()).then(info=>{if(info.imageConfigured){setStatus('imageStatus',lang==='ar'?'خدمة الصور المجانية جاهزة. الحصة اليومية محدودة وتتجدد كل يوم.':'Free image service is ready. The daily allowance is limited and resets each day.','success')}else{setStatus('imageStatus',lang==='ar'?'فعّل ربط Workers AI في إعدادات Cloudflare حتى يبدأ التوليد.':'Enable the Workers AI binding in Cloudflare to start image generation.','error')}setStatus('videoStatus',lang==='ar'?'مخطط الفيديو يعمل مجاناً. التوليد الفعلي للفيديو غير مفعّل حالياً حتى لا نستخدم خدمة مدفوعة.':'The storyboard planner is free and ready. Actual video generation is disabled to avoid paid services.');}).catch(()=>{setStatus('imageStatus',lang==='ar'?'انشر نسخة Cloudflare الجديدة حتى تعمل خدمة توليد الصور.':'Deploy the updated Cloudflare Worker to enable image generation.','error')});
 
 $('savedCount').onclick=()=>showPage('library');
 saveItems(getItems());
